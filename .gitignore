@@ -6,10 +6,17 @@ __pycache__/
 imessage.local
 **/.imessage_sent
 
+# tài liệu và báo cáo — không đưa lên git
+*.docx
+*.docx.audit.log
+*.pdf
+BAO_CAO_*.md
+forensic_co_ban/logs/FORENSIC_REPORT_*.md
+ly_thuyet/
+
 # file sinh khi chạy lab — script tạo lại được
 *.dd
 *.img
-*.docx.audit.log
 inbox/*.docx
 
 # ảnh webcam chụp lúc demo

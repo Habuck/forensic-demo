@@ -1,0 +1,6 @@
+[Windows Security Event Log - Simulated]
+Event 4624 | 2026-10-03 20:15:33 | tranvanx | TECHGLOBAL | Logon Type 2 | 192.168.1.105
+Event 4663 | 2026-10-03 20:18:07 | tranvanx | D:\Projects\Confidential\ProjectAlpha_Secret.docx | ReadData
+Event 4663 | 2026-10-03 20:19:22 | tranvanx | D:\Projects\Confidential\FinancialReport_Q3_2026.xlsx | ReadData
+Event 4688 | 2026-10-03 20:44:01 | tranvanx | 7z.exe | "7z.exe" a -tzip Data_Personal.zip D:\Projects\Confidential\* -mx9
+Event 4634 | 2026-10-03 23:31:45 | tranvanx | TECHGLOBAL | Logon Type 2

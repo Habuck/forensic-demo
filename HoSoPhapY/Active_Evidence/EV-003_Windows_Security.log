@@ -1,0 +1,5 @@
+[Windows Security Event Log]
+Event 4624 | 2026-10-26 20:15:33 | tranvanx | TechGlobal Corp | Logon Type 2 | 192.168.1.105 | After-Hours
+Event 4663 | 2026-10-26 20:18:07 | tranvanx | \\FS01\Confidential\tailieumat.docx | ReadData
+Event 4688 | 2026-10-26 20:44:01 | tranvanx | 7z.exe | "7z.exe" a -tzip Data_Personal.zip D:\Confidential\tailieumat.docx -mx9
+Event 4634 | 2026-10-26 23:31:45 | tranvanx | TechGlobal Corp | Logoff

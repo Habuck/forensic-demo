@@ -1,0 +1,16 @@
+.DS_Store
+__pycache__/
+*.pyc
+
+# cấu hình máy local, không đưa lên git
+imessage.local
+**/.imessage_sent
+
+# file sinh khi chạy lab — script tạo lại được
+*.dd
+*.img
+*.docx.audit.log
+inbox/*.docx
+
+# ảnh webcam chụp lúc demo
+**/EV-006_FrontCamera.jpg

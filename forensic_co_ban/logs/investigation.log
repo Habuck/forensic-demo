@@ -1,0 +1,23 @@
+================================================================
+INVESTIGATION LOG — DFIR-2026-TGC-0031
+TechGlobal Corp. | Insider Data Exfiltration | Trần Văn X
+================================================================
+Điều tra viên: Nguyễn Minh Khoa (DFIR Lead)
+Tạo: 2026-10-26 01:47:11
+================================================================
+
+[2026-10-03 23:31] SOC_ALERT     Phát hiện outbound 4.5GB từ 192.168.1.105 → drive.google.com
+[2026-10-04 08:15] PCAP_COLLECT  EV-005: bytes_sent=4,831,838,208 | packets=3,208,419
+[2026-10-04 08:40] DEVICE_SEIZE  Dell Latitude 5520 SN:DLT5520-TGC-2024-0105 | Write-Blocker T35u
+[2026-10-04 09:00] LAB_1_DD      dd → EV-001_DiskImage_20MB.dd | 20,971,520 bytes | SHA-256 ghi MANIFEST
+[2026-10-04 09:20] LAB_1_EXTRACT EV-002: Data_Personal.zip 4.5GB tạo 20:45 (MFT/USN)
+                                  EV-003: Event 4624@20:15, 4663@20:18, 4688@20:44, 4634@23:31
+                                  EV-004: Chrome upload drive.google.com@21:15
+[2026-10-04 09:45] LAB_2_COPY    working/EV-001_working.dd | SHA-256 KHỚP | chmod 444 evidence/EV-*
+[2026-10-04 10:00] LAB_3_VERIFY  shasum -c MANIFEST.sha256 → 5/5 PASSED — KHÔNG CÓ TAMPERING
+[2026-10-04 14:30] ANALYSIS      Timeline nhất quán: 4 nguồn chứng cứ xác nhận chuỗi hành vi
+[2026-10-04 16:00] LAB_4_SNAP    TechGlobal_Evidence_Snapshot.tar.gz | SHA-256 ghi Snapshot.sha256
+[2026-10-04 16:30] LAB_5_FINAL   Final MANIFEST tạo lại | Báo cáo hoàn tất
+                                  Chain Seal: 7461e419c0a98c189a248ca95a527cb8abe988e572c1cf0508c19259aaef5909
+[2026-10-04 16:31] CASE_CLOSED   DFIR-2026-TGC-0031 đóng cấp kỹ thuật — Chuyển Legal & Compliance
+================================================================

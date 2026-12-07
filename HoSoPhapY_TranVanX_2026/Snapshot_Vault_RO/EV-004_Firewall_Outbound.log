@@ -1,0 +1,2 @@
+[Firewall/PCAP Outbound Log — Zeek Format]
+2026-10-03 21:15:00 | 192.168.1.105:58420 -> 142.250.185.46:443 | HTTPS/TLS1.3 | SNI=drive.google.com | bytes_out=4831838208 | pkts_out=3208419 | duration=7200s | file=Data_Personal.zip | method=POST /upload/drive/v3/files?uploadType=resumable

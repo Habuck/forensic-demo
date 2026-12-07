@@ -1,0 +1,11 @@
+# Copy thành imessage.local (đã gitignore).
+#
+# Mac + iPhone cùng iCloud (khuyến nghị):
+#   TO=SELF
+#
+# Hoặc cùng Apple ID, ghi rõ:
+#   TO=you@icloud.com
+#   TO=+84901234567
+#
+# Hoặc: export DFIR_IMESSAGE_TO=SELF
+TO=SELF

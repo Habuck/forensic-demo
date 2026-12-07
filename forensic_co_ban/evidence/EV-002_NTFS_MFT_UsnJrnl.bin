@@ -1,0 +1,100 @@
+================================================================================
+ NTFS ARTIFACT ANALYSIS — EV-002 | DFIR-2026-TGC-0031
+ Tool: FTK Imager 4.7.1 + istat (Sleuth Kit 4.12.0)
+ Analyst: Nguyễn Minh Khoa (DFIR Lead) | 2026-10-04 10:15
+================================================================================
+
+[SECTION 1: MFT ENTRY — Data_Personal.zip]
+────────────────────────────────────────────────────────────────────────────────
+MFT Entry Number  : 131235 (0x20083)
+Sequence Number   : 2
+Flags             : 0x0001 (In Use, File)
+$STANDARD_INFO:
+  Created   (UTC): 2026-10-03 20:45:12.4831838
+  Modified  (UTC): 2026-10-03 20:45:12.5012934
+  MFT Mod   (UTC): 2026-10-03 20:45:12.5012934
+  Accessed  (UTC): 2026-10-03 21:04:59.1038291
+  Owner ID          : 1001 (tranvanx)
+  Security ID       : 0x00000312
+  Attributes        : ARCHIVE (0x20)
+
+$FILE_NAME:
+  Filename          : Data_Personal.zip
+  Parent MFT Entry  : 47812 (D:\Users\tranvanx\Desktop)
+  Alloc Size        : 4,832,223,232 bytes
+  Real Size         : 4,831,838,208 bytes (4.50 GB)
+  Created   (UTC)   : 2026-10-03 20:45:12.4831838
+  Modified  (UTC)   : 2026-10-03 20:45:12.5012934
+
+$DATA (Non-resident):
+  Run List:
+    Run 0: LCN=4823192, Len=589814 clusters (compression: none)
+    Run 1: LCN=5412007, Len=2109    clusters
+  Total clusters    : 591,923
+  Cluster size      : 4096 bytes/cluster
+  Starting LCN      : 4,823,192
+
+$REPARSE_POINT        : Not present
+$OBJECT_ID            : {A3F8D2C1-4B92-11F1-9E3A-005056AB1234}
+
+[SECTION 2: MFT ENTRIES — Confidential/ Files Accessed]
+────────────────────────────────────────────────────────────────────────────────
+MFT#126801  ProjectAlpha_Secret.docx         D:\Projects\Confidential\
+            Created: 2026-08-14 09:22:17 | Acc: 2026-10-03 20:18:07 | Sz: 8,388,608
+MFT#126802  FinancialReport_Q3_2026.xlsx     D:\Projects\Confidential\
+            Created: 2026-09-30 16:45:02 | Acc: 2026-10-03 20:19:22 | Sz: 15,728,640
+MFT#126803  ClientDatabase_2026.accdb        D:\Projects\Confidential\
+            Created: 2026-07-01 08:00:00 | Acc: 2026-10-03 20:21:08 | Sz: 524,288,000
+MFT#126804  TechGlobal_IPRoadmap_2027.pptx  D:\Projects\Confidential\
+            Created: 2026-09-15 11:30:44 | Acc: 2026-10-03 20:22:33 | Sz: 67,108,864
+MFT#126805  HR_Salary_Q3_2026.xlsx          D:\Projects\Confidential\
+            Created: 2026-09-28 17:12:55 | Acc: 2026-10-03 20:24:01 | Sz: 4,194,304
+MFT#126806  SourceCode_ProjectBeta_v3.zip   D:\Projects\Confidential\
+            Created: 2026-10-01 14:22:19 | Acc: 2026-10-03 20:25:44 | Sz: 4,211,081,792
+
+[SECTION 3: USN JOURNAL — $UsnJrnl:$J]
+────────────────────────────────────────────────────────────────────────────────
+USN              Timestamp (UTC)         MFT#    Filename                    Reason
+────────────────────────────────────────────────────────────────────────────────
+0x12A3F000       2026-10-03 13:44:01     54321   7z.exe                      FILE_CREATE | CLOSE
+0x12A3F100       2026-10-03 13:44:02     54321   7z.exe                      DATA_EXTEND | CLOSE
+0x12A3F200       2026-10-03 13:44:08     131235  Data_Personal.zip           FILE_CREATE
+0x12A3F300       2026-10-03 13:44:08     131235  Data_Personal.zip           DATA_EXTEND
+0x12A3F400       2026-10-03 13:45:12     131235  Data_Personal.zip           DATA_EXTEND | CLOSE
+0x12A3F500       2026-10-03 14:04:59     131235  Data_Personal.zip           FILE_READ
+0x12A3F600       2026-10-03 14:04:59     131235  Data_Personal.zip           FILE_READ | CLOSE
+  [NOTE] Timestamps above are local UTC+7 offset = subtract 7h for UTC
+         Actual UTC: 20:44:01, 20:44:02, 20:45:12, etc.
+
+[SECTION 4: $RECYCLE.BIN — No Files Deleted]
+────────────────────────────────────────────────────────────────────────────────
+No relevant files found in S-1-5-21-1928374655-938475829-1029384756-1001
+Recycle Bin content: EMPTY as of 2026-10-03 23:31
+
+[SECTION 5: PREFETCH ARTIFACTS]
+────────────────────────────────────────────────────────────────────────────────
+7Z.EXE-E41F3228.pf
+  Run count      : 1
+  Last run (UTC) : 2026-10-03 13:44:01 (local 20:44:01)
+  Volumes        : \VOLUME{01d8a3f2f1234567-12345678}
+  Files ref      :
+    \WINDOWS\SYSTEM32\NTDLL.DLL
+    \USERS\TRANVANX\DOWNLOADS\7ZIP\7Z.EXE
+    \PROJECTS\CONFIDENTIAL\PROJECTALPHA_SECRET.DOCX
+    \PROJECTS\CONFIDENTIAL\FINANCIALREPORT_Q3_2026.XLSX
+    \PROJECTS\CONFIDENTIAL\CLIENTDATABASE_2026.ACCDB
+    \PROJECTS\CONFIDENTIAL\TECHGLOBAL_IPROADMAP_2027.PPTX
+    \PROJECTS\CONFIDENTIAL\HR_SALARY_Q3_2026.XLSX
+    \PROJECTS\CONFIDENTIAL\SOURCECODE_PROJECTBETA_V3.ZIP
+    \USERS\TRANVANX\DESKTOP\DATA_PERSONAL.ZIP
+
+CHROME.EXE-A7B1C3D2.pf
+  Run count      : 147
+  Last run (UTC) : 2026-10-03 14:05:02 (local 21:05:02)
+================================================================================
+ ANALYSIS NOTES:
+ - Data_Personal.zip (4,831,838,208 bytes) matches outbound PCAP (EV-005) exactly
+ - Prefetch confirms 7z.exe accessed ALL 6 Confidential/ files in one operation
+ - USN Journal chain is unbroken — no evidence of log manipulation
+ - $OBJECT_ID can be used to track file across copies/moves
+================================================================================

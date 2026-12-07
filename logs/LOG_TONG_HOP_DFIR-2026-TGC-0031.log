@@ -1,0 +1,217 @@
+================================================================
+LOG TỔNG HỢP ĐIỀU TRA SỐ
+DFIR-2026-TGC-0031 | TechGlobal Corp. | Insider Data Exfiltration
+================================================================
+Vụ án      : Trần Văn X (tranvanx) — Nhân viên IT, Phòng Kỹ thuật
+Thiết bị   : Dell Latitude 5520  SN:DLT5520-TGC-2024-0105
+IP         : 192.168.1.105 | Windows 10 Pro Build 19045
+Điều tra   : Nguyễn Minh Khoa — DFIR Lead
+Write-Blocker: Tableau T35u  SN-TB35U-2024-0033
+Tổng hợp   : 2026-12-07 14:38  (gộp mọi nguồn log/báo cáo/tang vật hiện có)
+Trạng thái : ĐÓNG cấp kỹ thuật — chuyển Legal & Compliance
+================================================================
+NGUỒN GỘP
+  [A] forensic_co_ban/logs/investigation.log + forensic_co_ban/logs/chain_investigation.log
+  [B] forensic_co_ban/logs/FORENSIC_REPORT_20261026_014710.md
+  [C] HoSoPhapY/investigation.log  (demo live FIM/canary)
+  [D] HoSoPhapY/Active_Evidence/EV-003_Windows_Security.log
+  [E] HoSoPhapY/Active_Evidence/EV-004_Firewall_Outbound.log
+  [F] HoSoPhapY/Chain_of_Custody.txt + forensic_co_ban/coc/CoC_Form_DFIR-2026-TGC-0031.md
+  [G] forensic_co_ban/evidence/MANIFEST.sha256 + HoSoPhapY/MANIFEST.sha256
+  [H] tailieumat.docx.audit.log
+  [I] HoSoPhapY_TranVanX_2026/investigation.log  (lần chạy sớm, Lab 1–3)
+================================================================
+
+
+----------------------------------------------------------------
+PHẦN 1 — TIMELINE SỰ KIỆN (03/10/2026)  nguồn [B][D][E]
+----------------------------------------------------------------
+[2026-10-03 20:15:33] LOGON          Event 4624 | tranvanx | Logon Type 2 | After-Hours | WS DELLT-TRANVANX | 192.168.1.105
+[2026-10-03 20:18:07] FILE_ACCESS    Event 4663 | ReadData | \\FS01\Confidential\tailieumat.docx  (và D:\Projects\Confidential\)
+[2026-10-03 20:19:22] FILE_ACCESS    Event 4663 | FinancialReport_Q3_2026.xlsx + 4 file mật
+[2026-10-03 20:44:01] PROC_CREATE    Event 4688 | 7z.exe a -tzip Data_Personal.zip D:\Confidential\tailieumat.docx -mx9
+[2026-10-03 20:45:12] MFT_CREATE     EV-002 | Data_Personal.zip TẠO | 4,831,838,208 bytes | USN FILE_CREATE|DATA_EXTEND|CLOSE
+[2026-10-03 21:05:02] BROWSER        EV-004 Chrome | đăng nhập accounts.google.com (tài khoản cá nhân)
+[2026-10-03 21:06:18] BROWSER        EV-004 Chrome | mở drive.google.com/drive/my-drive
+[2026-10-03 21:15:00] EXFIL_START    EV-004/EV-005 | 192.168.1.105:58420 -> 142.250.185.46:443
+                                      HTTPS/TLS1.3 | SNI=drive.google.com
+                                      POST /upload/drive/v3/files?uploadType=resumable
+                                      file=Data_Personal.zip
+[2026-10-03 21:15→23:15] EXFIL_XFER  bytes_out=4,831,838,208 (~4.5 GB) | pkts_out=3,208,419 | duration=7200s
+[2026-10-03 23:15:00] EXFIL_DONE     phiên TLS kết thúc — upload hoàn tất
+[2026-10-03 23:31:45] LOGOFF         Event 4634 | tranvanx đăng xuất
+
+
+----------------------------------------------------------------
+PHẦN 2 — ỨNG PHÓ SOC + THU GIỮ (04/10/2026)  nguồn [A][F]
+----------------------------------------------------------------
+[2026-10-03 23:31] SOC_ALERT        outbound 4.5GB từ 192.168.1.105 (tranvanx) → drive.google.com
+[2026-10-04 08:15] PCAP_COLLECT     EV-005_Outbound_Drive.pcap tách từ Zeek/Suricata
+                                      IOC: bytes_sent=4831838208 host=drive.google.com
+                                      CoC: SOC_Analyst (Trần C) → DFIR_Lead
+[2026-10-04 08:40] DEVICE_SEIZE     thu giữ Dell Latitude 5520 | ngắt mạng
+                                      Write-Blocker Tableau T35u SN-TB35U-2024-0033
+                                      Địa điểm: Văn phòng TechGlobal, Tầng 8, TP.HCM
+
+
+----------------------------------------------------------------
+PHẦN 3 — LAB 1–5 (04/10/2026)  nguồn [A][B][G]
+----------------------------------------------------------------
+[2026-10-04 09:00] LAB_1_DD         dd → evidence/EV-001_DiskImage_20MB.dd
+                                      size=20,971,520 bytes (20 MB mô phỏng)
+                                      SHA-256=cd52d81e25f372e6fa4db2c0dfceb59862c1969cab17096da352b34950c973cc
+                                      chmod 444 bản gốc | KẾT QUẢ: PASSED
+[2026-10-04 09:20] LAB_1_EXTRACT    EV-002 NTFS MFT/USN : Data_Personal.zip 4.5GB tạo 20:45
+                                      EV-003 EventLog   : 4624@20:15  4663@20:18  4688@20:44  4634@23:31
+                                      EV-004 Chrome     : drive.google.com upload@21:15
+                                      CoC: Preservation_Tech (Lê A) → DFIR_Lead
+[2026-10-04 09:45] LAB_2_COPY       cp EV-001 → working/EV-001_working.dd
+                                      SHA-256 working KHỚP bản gốc
+                                      chmod 444 evidence/EV-*
+                                      MANIFEST chuyển Legal Dept. (Phạm D) | KẾT QUẢ: PASSED
+[2026-10-04 10:00] LAB_3_VERIFY     shasum -c MANIFEST.sha256 → 5/5 PASSED — KHÔNG TAMPERING
+[2026-10-04 14:30] ANALYSIS         Timeline nhất quán 100% giữa 4 nguồn độc lập
+                                      (MFT + EventLog + Chrome + PCAP)
+[2026-10-04 16:00] LAB_4_SNAP       snapshot/TechGlobal_Evidence_Snapshot.tar.gz
+                                      size=27,214 bytes
+                                      SHA-256=09bad4efb9e79233ca9f1947c3419ee902866c0fad37e6039d3b6d0a9020cc29
+                                      CoC: DFIR_Lead → Evidence Custodian (Vũ E) | KẾT QUẢ: PASSED
+[2026-10-04 16:30] LAB_5_FINAL      Final MANIFEST tạo lại
+                                      MANIFEST SHA-256=045cca8e28915739b7ec28808a92449b950a9988fd08404f7c0cbc50ba5f7c33
+                                      Chain Seal     =7461e419c0a98c189a248ca95a527cb8abe988e572c1cf0508c19259aaef5909
+                                      KẾT QUẢ: PASSED
+[2026-10-04 16:31] CASE_CLOSED      đóng cấp kỹ thuật — chuyển Legal & Compliance
+
+
+----------------------------------------------------------------
+PHẦN 4 — HASH-CHAIN LAB (chống sửa nhật ký)  nguồn [A]
+----------------------------------------------------------------
+2026-10-03 23:31:00 | SOC_Analyst    | [ALERT] outbound 4.5GB → drive.google.com
+                    | PREV=0000000000000000000000000000000000000000000000000000000000000000
+2026-10-04 08:15:00 | SOC_Analyst    | tách EV-005 PCAP
+                    | PREV=6e072961930a9f4d0615217064d914c1eae6d2dbc3f0434972a8a5e2ddef2bca
+2026-10-04 08:40:00 | DFIR_Lead      | thu giữ laptop + write-blocker
+                    | PREV=01696f6c745c5dde7748448c7f9f6cb19beab36ebfff220847d5c36674db3f33
+2026-10-04 09:00:00 | Preservation_T | [LAB 1] dd EV-001
+                    | PREV=bfc50be644b5ec6bd7e0b430b2b2ea042936efadd40fca33ba89a9e2cdc6880e
+2026-10-04 09:20:00 | Preservation_T | [LAB 1] trích EV-002/003/004
+                    | PREV=70ff6f784a36514051ed2e946fff6b66b56ff969d8550051b2f8e8338bd29409
+2026-10-04 09:45:00 | Preservation_T | [LAB 2] working copy + chmod 444
+                    | PREV=8fe06cbe7fe35721bfa2c796d8a507f58b9a4e6bd4250a51e86d06780583354c
+2026-10-04 10:00:00 | DFIR_Lead      | [LAB 3] 5/5 PASSED
+                    | PREV=127895b619f98e7118e9de08b1336bd6c34bf222a4df8967867712493c7d2f43
+2026-10-04 14:30:00 | DFIR_Lead      | [PHAN TICH] timeline 4 nguồn
+                    | PREV=c51adb8e13e1e6b2d02397e7f96fccd86263d5a894047438d896e6c6f0246aec
+2026-10-04 16:00:00 | Preservation_T | [LAB 4] snapshot tar.gz
+                    | PREV=b6eb8c65f90e7ba384f49c1d1e0827032f41c76a8577e0a06ae5a5024e372fbc
+2026-10-04 16:30:00 | DFIR_Lead      | [LAB 5] đóng vụ
+                    | PREV=b61a7c2fff6d7c1b571175f64d17686eb44c04b2ae69c3afb77b44afbd86416d
+SEAL CUỐI LAB     = 7461e419c0a98c189a248ca95a527cb8abe988e572c1cf0508c19259aaef5909
+
+
+----------------------------------------------------------------
+PHẦN 5 — DEMO LIVE FIM / CANARY / CAMERA (26/10/2026)  nguồn [C][H]
+----------------------------------------------------------------
+Canary ID : CANARY_ID:tranvanx|FILE:tailieumat|IP:192.168.1.105|TIME:2026-10-26_07:19
+Nguồn gốc : /Users/halam/Desktop/forensic_demo/tailieumat.docx
+
+[2026-10-26 03:38:13] PREP_LAB1      [I] dd Dell_Latitude_192.168.1.105.img (5 MB sim)
+[2026-10-26 03:38:13] PREP_LAB2      [I] snapshot vault chmod 444
+[2026-10-26 03:38:14] PREP_LAB3      [I] MANIFEST EV-001→EV-004 + CoC (lần chạy sớm)
+[2026-10-26 03:51:47] AUDIT          OWNER_UNLOCK | user=halam | tailieumat.docx
+[2026-10-26 03:52:08] AUDIT          OWNER_RESEAL sha256=348ae1f48702b39e… | user=halam
+[2026-10-26 07:15:16] AUDIT          OPEN_WORD app=Microsoft Word | user=halam
+[2026-10-26 09:34:41] LAB1_DISK      dd HoSoPhapY/Suspect_Workstation.img (5 MB sim)
+                    | PREV=0000000000000000000000000000000000000000000000000000000000000000
+                    | HASH=e48906f6e02e85b220251bbdf3a18df6bbac37b6b49724ee54b3485dd3d35927
+[2026-10-26 09:34:41] LAB2_SNAPSHOT  đóng băng Snapshot_Vault_RO (chmod 444)
+                    | HASH=2a5293864a7853130ced59d51bdad09f9f5fabcd8a1384c0fd04a3ef61d2ac0f
+[2026-10-26 09:34:41] LAB3_MANIFEST  SHA-256 EV-001 docx → EV-004
+                    | HASH=09d8f27be6711febb35302f971d4f32d691cde3f5663767a6d87b946898c17e1
+[2026-10-26 09:34:41] LAB3_COC       Chain of Custody EV-001→EV-004 source=tailieumat.docx
+                    | HASH=c84594defed2e14455b07342fa9eb9f932eb60d5bf8685ece471f7bebc4e2a96
+[2026-10-26 09:35:06] FIM_ALERT      AUTO_WATCH | SHA-256 ĐỔI trên EV-001_tailieumat.docx
+                                      (người dùng sửa/phi tang trang bìa Word)
+                    | HASH=5f4c2e493da1a2b6e45fe24369f8d4d5afef8a6d59e3a90ebf82d4c659b2ea14
+[2026-10-26 09:35:20] FACE_CAPTURE   EV-006_FrontCamera.jpg
+                    | HASH=0f2ccff1717f945012e12837c158714adcbd55d9c29529b82808a295679311f2
+[2026-10-26 09:35:24] IMESSAGE       FIM canary alert gửi jtechanime@gmail.com
+                    | HASH=f78ef58accdedadbb248a5a9e1383dab808e0699c73366b68b6e5c8c934e3513
+[2026-10-26 09:35:25] NET_DETECT     UPLOAD_DRIVE_DETECTED
+                                      tranvanx 192.168.1.105 POST drive.google.com
+                                      Data_Personal.zip bytes=4831838208 file=tailieumat.docx
+                    | HASH=2a2438afdb7bc44e08c92bd3ea0557c4049642917dad678591ca89c192bd46aa
+SEAL CUỐI DEMO LIVE = 2a2438afdb7bc44e08c92bd3ea0557c4049642917dad678591ca89c192bd46aa
+
+
+----------------------------------------------------------------
+PHẦN 6 — BẢNG TANG VẬT & SHA-256
+----------------------------------------------------------------
+
+A. Lab chứng cứ (evidence/)  nguồn [G]  — 5/5 KHỚP MANIFEST
+  EV-001  EV-001_DiskImage_20MB.dd          cd52d81e25f372e6fa4db2c0dfceb59862c1969cab17096da352b34950c973cc
+  EV-002  EV-002_NTFS_MFT_UsnJrnl.bin       1c84e21cc629d98854edff13c022068485901425cc7e91305229143fd0f6cdf3
+  EV-003  EV-003_Windows_Security.evtx      e5c40efa816c129a16607f27a6560aa7a145e5b5366f843452b21b894f79061d
+  EV-004  EV-004_Chrome_History.sqlite      c93dbcac6d47cfda39c3bdf1f0f0e3e0faad33e311a16276fdc530c1189bf490
+  EV-005  EV-005_Outbound_Drive.pcap        7f0b6b21f35b7b25216b31a8fcf00ba2a2409453636f2f65e0b4e0411ee63aee
+  MANIFEST SHA-256                          045cca8e28915739b7ec28808a92449b950a9988fd08404f7c0cbc50ba5f7c33
+  SNAPSHOT  TechGlobal_Evidence_Snapshot.tar.gz
+            09bad4efb9e79233ca9f1947c3419ee902866c0fad37e6039d3b6d0a9020cc29
+
+B. Demo live (HoSoPhapY/Active_Evidence/)  nguồn [C][G]
+  EV-001  EV-001_tailieumat.docx            eb0129ae279ea765335dd1349fd7d0f6dab5340f2da08d08581608203d3f7c43
+  EV-002  EV-002_Data_Personal.zip          630137c61092b7f7ed78ab81bd1c6f99ac982166bd58545f09eaf97403113bfe
+  EV-003  EV-003_Windows_Security.log       70ff94b2df0dc50ce19b395e47509482139dfad6583f400605bc821d77ac5607
+  EV-004  EV-004_Firewall_Outbound.log      4b0587a0c5c58492509f9d3f06f847434fffbfeb0c40e5301dfbc496c8c9b8ee
+  EV-006  EV-006_FrontCamera.jpg            (chụp 2026-10-26 09:35:20 khi FIM kích hoạt)
+
+C. Chain of Custody demo live  nguồn [F]
+  EV-001  EV-001_tailieumat.docx            tang vật Word + canary
+  EV-002  EV-002_Data_Personal.zip          Đội SOC → DFIR Lead | file nén exfil
+  EV-003  EV-003_Windows_Security.log       Quản trị viên → DFIR Lead | đăng nhập ngoài giờ
+  EV-004  EV-004_Firewall_Outbound.log      Quản trị mạng → DFIR Lead | 4.5GB → Drive
+
+
+----------------------------------------------------------------
+PHẦN 7 — IOC
+----------------------------------------------------------------
+  Tài khoản      : tranvanx
+  Host/IP        : 192.168.1.105  (DELLT-TRANVANX)
+  File mật       : tailieumat.docx  /  \\FS01\Confidential\
+  File nén       : Data_Personal.zip  (4,831,838,208 bytes)
+  Dest           : drive.google.com  (142.250.185.46:443)  TLS 1.3
+  Phương thức    : POST /upload/drive/v3/files?uploadType=resumable
+  Canary         : CANARY_ID:tranvanx|FILE:tailieumat|IP:192.168.1.105
+  FIM            : SHA-256 đổi trên EV-001 lúc 09:35:06 (26/10)
+  Camera         : EV-006_FrontCamera.jpg
+  Cảnh báo       : iMessage FIM/canary
+
+
+----------------------------------------------------------------
+PHẦN 8 — KẾT LUẬN TỔNG HỢP
+----------------------------------------------------------------
+KẾT QUẢ LAB 1–5     : PASSED (5/5 file, không tampering)
+TIMELINE            : nhất quán 4 nguồn độc lập (MFT, EventLog, Chrome, PCAP)
+HASH-CHAIN LAB      : seal 7461e419c0a98c189a248ca95a527cb8abe988e572c1cf0508c19259aaef5909
+HASH-CHAIN LIVE     : seal 2a2438afdb7bc44e08c92bd3ea0557c4049642917dad678591ca89c192bd46aa
+
+Kết luận: tranvanx đã sao chép trái phép ~4.5 GB dữ liệu mật lên Google Drive
+cá nhân tối 03/10/2026 (20:15–23:31). Demo live 26/10 xác nhận thêm hành vi
+phi tang (sửa EV-001) — FIM, canary, camera và log outbound vẫn giữ được
+chuỗi chứng cứ.
+
+Đề xuất (theo báo cáo gốc):
+  - chuyển chứng cứ + CoC cho Phòng Pháp lý
+  - vô hiệu hóa tài khoản tranvanx
+  - thu hồi quyền D:\Projects\Confidential\
+  - rà soát log 30 ngày trước
+  - liên hệ Google theo thủ tục pháp lý để xóa file trên Drive cá nhân
+
+================================================================
+HẾT LOG TỔNG HỢP — DFIR-2026-TGC-0031
+File này chỉ tổng hợp, không thay thế bản gốc:
+  logs/FORENSIC_REPORT_20261026_014710.md
+  logs/investigation.log
+  logs/chain_investigation.log
+  HoSoPhapY/investigation.log
+================================================================

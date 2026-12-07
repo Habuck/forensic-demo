@@ -52,7 +52,7 @@ forensic_demo/
 ├── tools/
 │   ├── docx_canary.py               → canary OOXML
 │   └── imessage_send.applescript    → fallback gửi tin
-└── HoSoPhapY_TranVanX_2026/
+└── HoSoPhapY/
     ├── Active_Evidence/             → bản đang điều tra (ghi được)
     │   ├── EV-001_...docx
     │   ├── EV-002_Data_Personal.zip
@@ -305,7 +305,7 @@ chmod +x demo.sh fim_quantum_trap.sh
 Xóa flag trước mỗi buổi:
 
 ```bash
-rm -f HoSoPhapY_TranVanX_2026/.imessage_sent
+rm -f HoSoPhapY/.imessage_sent
 ```
 
 Hoặc all-in-one tự `rm` khi bắt đầu.
@@ -314,7 +314,7 @@ Hoặc all-in-one tự `rm` khi bắt đầu.
 
 ## 7. Khác biệt với `full_report.sh`
 
-Trong cùng workspace, **`forensic_co_ban/full_report.sh`** thuộc **schema tang vật cũ** (EV-001 disk image, `forensic_co_ban/evidence/`, `forensic_co_ban/logs/` riêng). **Engine giảng đường hiện tại** là **`fim_quantum_trap.sh`** + hồ sơ `HoSoPhapY_TranVanX_2026/` + `tailieumat.docx` thật. Không trộn hai cây thư mục khi demo.
+Trong cùng workspace, **`forensic_co_ban/full_report.sh`** thuộc **schema tang vật cũ** (EV-001 disk image, `forensic_co_ban/evidence/`, `forensic_co_ban/logs/` riêng). **Engine giảng đường hiện tại** là **`fim_quantum_trap.sh`** + hồ sơ `HoSoPhapY/` (script tạo lại khi chạy demo) + `tailieumat.docx` thật. Không trộn hai cây thư mục khi demo.
 
 ---
 
